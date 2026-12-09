@@ -1,0 +1,13 @@
+{
+  "name": "bruno-sample-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sample Bruno API tests against httpbin.org, with a Newman-style runner.",
+  "scripts": {
+    "test": "node tools/bruno-run.js . -e \"Demo (httpbin)\" --env-var password=${BRU_PASSWORD:-password} --env-var token=${BRU_TOKEN:-demo-token-123456}",
+    "test:junit": "node tools/bruno-run.js . -e \"Demo (httpbin)\" --env-var password=${BRU_PASSWORD:-password} --env-var token=${BRU_TOKEN:-demo-token-123456} --reports reports --reports-junit reports"
+  },
+  "devDependencies": {
+    "@usebruno/cli": "4.3.0"
+  }
+}

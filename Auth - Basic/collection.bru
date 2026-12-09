@@ -1,0 +1,16 @@
+meta {
+  name: Auth - Basic
+}
+
+docs {
+  Basic-auth credentials validated against httpbin.org (public test service).
+}
+
+script:pre-request {
+  const user = bru.getEnvVar('username');
+  const pass = bru.getEnvVar('password');
+  if (!user || !pass) {
+    throw new Error('Missing username/password in environment - set them before running');
+  }
+  req.setHeader('Authorization', 'Basic ' + btoa(user + ':' + pass));
+}

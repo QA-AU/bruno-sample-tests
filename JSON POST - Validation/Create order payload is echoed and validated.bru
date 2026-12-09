@@ -1,0 +1,52 @@
+meta {
+  name: Create order payload is echoed and validated
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/anything/orders
+  body: json
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {}
+}
+
+script:pre-request {
+  const token = bru.getEnvVar('token');
+  if (!token) { throw new Error('token not set'); }
+  req.setHeader('Authorization', 'Bearer ' + token);
+  const order = { orderId: 'ORD-' + Date.now(), sku: 'SKU-100', quantity: 2, unitPrice: 19.99 };
+  bru.setVar('orderId', order.orderId);
+  req.setBody(JSON.stringify(order));
+}
+
+script:post-response {
+  test('Status is 200', () => expect(res.getStatus()).to.equal(200));
+  test('Response is JSON', () => expect(res.getBody()).to.be.an('object'));
+  const body = res.getBody();
+  const payload = body.json;
+  test('Echoed payload exists', () => expect(payload).to.be.an('object'));
+  test('orderId matches the one generated', () => expect(payload.orderId).to.eql(bru.getVar('orderId')));
+  test('orderId has ORD- prefix', () => expect(payload.orderId).to.match(/^ORD-\d+$/));
+  test('quantity is a positive integer', () => {
+    expect(Number.isInteger(payload.quantity)).to.eql(true);
+    expect(payload.quantity).to.be.above(0);
+  });
+  test('unitPrice is a number with 2 decimals max', () => {
+    expect(payload.unitPrice).to.be.a('number');
+    expect(Math.round(payload.unitPrice * 100) / 100).to.eql(payload.unitPrice);
+  });
+  test('Server saw the Authorization header', () => expect(body.headers.Authorization).to.match(/^Bearer /));
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}

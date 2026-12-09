@@ -1,0 +1,20 @@
+meta {
+  name: Missing token is rejected with 401
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/bearer
+  body: none
+  auth: inherit
+}
+
+script:post-response {
+  test('Status is 401 without Authorization header', () => expect(res.getStatus()).to.equal(401));
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}

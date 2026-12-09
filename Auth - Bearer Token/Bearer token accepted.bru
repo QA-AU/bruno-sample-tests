@@ -1,0 +1,32 @@
+meta {
+  name: Bearer token accepted
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/bearer
+  body: none
+  auth: inherit
+}
+
+script:pre-request {
+  const token = bru.getEnvVar('token');
+  if (!token || token.length < 8) {
+    throw new Error('token missing or too short (min 8 chars)');
+  }
+  req.setHeader('Authorization', 'Bearer ' + token);
+}
+
+script:post-response {
+  test('Status is 200', () => expect(res.getStatus()).to.equal(200));
+  test('Response is JSON', () => expect(res.getBody()).to.be.an('object'));
+  const body = res.getBody();
+  test('Server reports authenticated = true', () => expect(body.authenticated).to.eql(true));
+  test('Token echoed back matches environment', () => expect(body.token).to.eql(bru.getEnvVar('token')));
+}
+
+settings {
+  encodeUrl: true
+  forwardAuthorizationHeader: false
+}
